@@ -1,22 +1,23 @@
 Welcome to the PSU-Mechatronics-Lab-Remote-02-Speed-Parking Wiki
 This is the code repository for the Mechatronics Speed Parking robot
-![RobotWallFollowing](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-03-Wall-Following/blob/master/RobotWallFollowing.png)
+![script_simRobotSpeedParking.png](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-02-Speed-Parking/blob/master/script_simRobotSpeedParking.png)
 
 # Overview
-This code runs a simulation of a wall following robot using MATLAB code. This is a script that simulates a 2-wheel robot within a test course. The robot is equipped with one distance sensor whose reading emulates the behavior of an actual IR sensor (the GP2Y0A Sharp Sensor, specifically). The simulation loops through a time vector, and at each time lets the user calculate a turn and speed torque to send to the left and right motors respectively. It then sends these commands to a kinematic simulator that predicts the robot motion and the IR reading. If the robot hits a wall, the IR readings become NaN values which causes the code to stop. While driving, the position of the robot is tracked (the center point between the two tires). If the center is within a distance of user-definable "gates", the gates turn from red to green. If all gates turn green, the simulation ends and the run time is recorded.
+This code runs a simulation of a robot performing "speed parking" using MATLAB code. Speed parking is the goal of driving as fast as possible toward a wall, then stopping as quickly possible. Scoring is usually the sum of a distance measure (usually 10ths of an inch) with the time measure it took to park (usually measured in seconds). The lowest score wins.
 
-The student objective is to program a wall-following algorithm such that all the gates are completed as fast as possible.
+This simulation is achieved by simulating a 2-wheel robot within a test course. The robot is equipped with one distance sensor whose reading emulates the behavior of an actual IR sensor (the GP2Y0A Sharp Sensor, specifically). The simulation loops through a time vector, and at each time lets the user calculate a turn and speed torque to send to the left and right motors respectively. It then sends these commands to a kinematic simulator that predicts the robot motion and the IR reading. If the robot hits a wall, the IR readings become NaN values which causes the code to stop. While driving, the position of the robot is tracked (the center point between the two tires). If the robot is stationary for 2 seconds or more, the simulation is automatically stopped. If the robot hasn't run into a wall yet, then 2 seconds are subtracted off of the time, and the robot's score is recorded.
+
+The student objective is to program this virtual robot to win the competition.
 
 The code is separated into several scripts and functions explained below.
-* script_simRobotWallFollowing.m - this is the main script of the code. Run this one for main functionality.
+* script_simRobotSpeedParking.m - this is the main script of the code. Run this one for main functionality.
 * fcn_simRobot.m - the function which does the one-step simulation of the robot (this function contains the functions listed below, so that we can make p-code of this capability to "lock" editing out of that part of code).
-* fcn_simRobot.m - The main kinematic simulation and drawing tool (also embedded as subfunction in simRobot)
 * fcn_drawRobot.m - Drawing the robot's outline and tire movement
 * fcn_findSensorHit- Finding the location of where a sensor hits surrounding walls
 * fcn_emulateIRSensorDistance - a function that emulates the IR distance reading (also embedded as subfunction in simRobot)
 
-# The main code - script_simRobotWallFollowing.m
-This code is relatively simple and implements a PID controller. Students are expected to edit code in 2, maybe 3 locations. The two main locations are a section where students can change the sensor location on the robot:
+# The main code - script_simRobotSpeedParking.m
+This code is relatively simple and implements a silly speed-parking algorithm as a starter code. Students are expected to edit code in 2, maybe 3 locations. The two main locations are a section where students can change the sensor location on the robot:
 
 ```Matlab
 % STUDENTS: change the following 3 lines of code to put your sensor where
@@ -27,46 +28,23 @@ sensor_angle_in_degrees = -40;  % Units are degrees
 % Note: for angles, 0 degrees is pointing straight forward, angles are
 % measured in typical CCW direction
 ```
-and a section where the PID control is implemented:
+and a section where their "parking" algorithm is implemented:
 
 ```Matlab
-% STUDENTS: Put your algorithm here to drive the robot toward the wall
+    % STUDENTS: Put your algorithm here to drive the robot toward the wall
     % and trying to stop. You get to change the torque based on previous
     % IR_distance reading, and using this and some smarts, try to get the
     % robot to park as close as you can to the wall at x = 300.
-
-    % turn_command = 0.5;  % Positive commands turn to the left
-    speed_command = 0.3; % This is the open-loop forward torque that sets speed
-
-    Kp = 0.001;  % The proportional gain
-    Ki = 0.000;  % The integral gain
-    Kd = 0.000;  % The derivative gain
     
-    ref = 90;   % The IR reading to use as a setpoint
-    error = ref - IR_distance; % Calculate the error
-    error_sum = error_sum + error*delta_t;
-    error_dot = (IR_distance - IR_distance_old)/delta_t;
-    
-    % PID control on steering
-    turn_command = Kp*error + Ki*error_sum + Kd*error_dot;   % Calculate the turn command
-    
-    % Simple control on speed
-    if error<0 % Slow the robot down if about to hit something?
-        speed_command = 0.1;
-    end    
+    if time<30
+        torque_L = .95;
+        torque_R = 1;
+    else
+        torque_L = 0;
+        torque_R = 0;
+    end
 ```
 
-Once students get the above sections working, they may increase the speed limits by editing the following code. But this is optional.
-
-```Matlab
-% STUDENTS: change the following 3 lines of code to put your sensor where
-% you want to!
-sensorx      = 4;  % Units are cm from midpoint between wheels
-sensory      = 4;  % Units are cm from midpoint between wheels
-sensor_angle_in_degrees = -40;  % Units are degrees
-% Note: for angles, 0 degrees is pointing straight forward, angles are
-% measured in typical CCW direction
-```
 # The main kinematic simulation and drawing tool - fcn_simRobot.m
 This code is generally hidden from students using pcode, not necessarily to hide it but to keep students from accidentally breaking it by editing it. It contains all the functions below as subfunctions within.
 
