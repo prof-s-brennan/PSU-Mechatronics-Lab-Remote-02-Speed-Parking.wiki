@@ -96,9 +96,9 @@ robot.position_y = robot.position_y + V*sin(robot.theta)*robot.delta_t;
 The subfunction fcn_drawRobot(robot) draws the robot on the screen, including animation of the tire's rotations.
 A related script, script_test_fcn_drawRobot, is included that tests only this function. It also draws the sensor path and surrounding obstacles / arena around the robot.
 
-![fcn_drawRobot](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-03-Wall-Following/blob/master/fcn_drawRobot.png)
+![fcn_drawRobot](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-02-Speed-Parking/blob/master/fcn_drawRobot.png)
 
-![fcn_drawRobot_showingArena.png](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-03-Wall-Following/blob/master/fcn_drawRobot_showingArena.png)
+![fcn_drawRobot_showingArena.png](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-02-Speed-Parking/blob/master/fcn_drawRobot_showingArena.png)
 
 # Finding the location of where a sensor hits surrounding walls - fcn_findSensorHit
 The raw distance from a sensor to a surrounding wall is determined by a function call: 
@@ -115,5 +115,5 @@ IR_distance = fcn_emulateIRSensorDistance(distance)
 A test script, script_test_fcn_emulateIRSensorDistance.m, is included that tests only this function.
 
 The result is an IR sensor reading that is noisy, like the original sensor.
-![fcn_emulateIRSensorDistance.png](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-03-Wall-Following/blob/master/fcn_emulateIRSensorDistance.png)
+![fcn_emulateIRSensorDistance.png](https://github.com/prof-s-brennan/PSU-Mechatronics-Lab-Remote-02-Speed-Parking/blob/master/fcn_emulateIRSensorDistance.png)
 
